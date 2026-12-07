@@ -1,0 +1,7 @@
+flask
+scikit-learn
+pypdf
+gunicorn
+pymysql
+python-dotenv
+certifi

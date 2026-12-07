@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Analysis Result</h1>
+
+        <div class="score-box {% if r.score >= 75 %}good{% elif r.score >= 50 %}mid{% else %}bad{% endif %}">
+            <div class="score">{{ r.score }}<span>/100</span></div>
+            <div>{{ r.verdict }}</div>
+        </div>
+
+        <div class="meta">
+            <span>Skill match: <b>{{ r.skill_score }}%</b></span>
+            <span>Text similarity: <b>{{ r.similarity_score }}%</b></span>
+            <span>Words: <b>{{ r.word_count }}</b></span>
+        </div>
+
+        <h3>✅ Matched Skills</h3>
+        <div class="tags">
+            {% for s in r.matched %}<span class="tag green">{{ s }}</span>
+            {% else %}<p class="muted">No matching skills found.</p>{% endfor %}
+        </div>
+
+        <h3>❌ Missing Skills</h3>
+        <div class="tags">
+            {% for s in r.missing %}<span class="tag red">{{ s }}</span>
+            {% else %}<p class="muted">Nothing missing. Great!</p>{% endfor %}
+        </div>
+
+        <h3>📑 Resume Sections</h3>
+        <ul class="sections">
+            {% for name, present in r.sections.items() %}
+                <li>{{ '✅' if present else '⚠️' }} {{ name }}</li>
+            {% endfor %}
+        </ul>
+
+        <h3>💡 Suggestions</h3>
+        <ul>
+            {% for tip in r.suggestions %}<li>{{ tip }}</li>{% endfor %}
+        </ul>
+
+        <a class="btn" href="{{ url_for('home') }}">← Analyze Another</a>
+    </div>
+</body>
+</html>
