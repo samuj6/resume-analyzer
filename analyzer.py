@@ -1,7 +1,9 @@
 import re
+
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-from skills import SKILLS
+
+from skills import SKILLS, SKILL_CATEGORY
 
 SECTIONS = {
     "Education": ["education", "academic", "qualification"],
@@ -10,6 +12,23 @@ SECTIONS = {
     "Experience": ["experience", "internship", "work history", "employment"],
     "Certifications": ["certification", "certifications", "courses"],
 }
+
+ACTION_VERBS = [
+    "developed", "built", "designed", "implemented", "created", "led", "managed",
+    "analyzed", "improved", "optimized", "deployed", "automated", "collaborated",
+    "achieved", "reduced", "increased", "trained", "tested", "integrated",
+    "engineered", "launched", "organized", "researched", "presented", "maintained",
+    "delivered", "streamlined", "coordinated", "established", "produced",
+    "mentored", "designed", "debugged", "evaluated",
+]
+
+BULLET_PATTERN = re.compile(r"^\s*[•●▪■◦\-\*–]\s+", re.MULTILINE)
+PERCENT_PATTERN = re.compile(r"\d+(?:\.\d+)?\s?%")
+COUNT_PATTERN = re.compile(
+    r"\b\d+\+?\s+(?:users|projects|students|customers|clients|records|models|"
+    r"datasets|features|apps|applications|endpoints|members|tests|hours)\b",
+    re.IGNORECASE,
+)
 
 
 def clean_text(text):
@@ -43,8 +62,56 @@ def check_sections(resume_text):
     return result
 
 
+def group_by_category(skills):
+    """Group a list of skills by their category."""
+    grouped = {}
+    for skill in skills:
+        category = SKILL_CATEGORY.get(skill, "Other")
+        grouped.setdefault(category, []).append(skill)
+    return grouped
+
+
 def has_email(resume_text):
     return bool(re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", resume_text))
+
+
+def ats_check(resume_text, sections, email_found):
+    """Simple ATS readability check. Returns a score out of 100 and tips."""
+    text = clean_text(resume_text)
+
+    bullets = len(BULLET_PATTERN.findall(resume_text))
+    verbs_found = [v for v in dict.fromkeys(ACTION_VERBS) if re.search(r"\b" + v + r"\b", text)]
+    metrics = len(PERCENT_PATTERN.findall(resume_text)) + len(COUNT_PATTERN.findall(resume_text))
+    has_links = bool(re.search(r"linkedin\.com|github\.com", text))
+
+    score = 0
+    score += 10 if email_found else 0
+    score += 10 if has_links else 0
+    score += 15 if bullets >= 5 else (8 if bullets >= 1 else 0)
+    score += min(len(verbs_found), 8) / 8 * 20
+    score += min(metrics, 3) / 3 * 20
+    score += 5 * sum(1 for present in sections.values() if present)
+
+    tips = []
+    if bullets < 5:
+        tips.append("Use bullet points to describe your projects and experience (at least 5 in total).")
+    if len(verbs_found) < 5:
+        tips.append("Start bullet points with action verbs like developed, built, designed or deployed.")
+    if metrics < 2:
+        tips.append("Add numbers to your achievements, for example 'improved accuracy by 15%'.")
+    if not has_links:
+        tips.append("Add your LinkedIn or GitHub link.")
+    if not tips:
+        tips.append("Your resume is well structured for ATS systems.")
+
+    return {
+        "score": round(score, 1),
+        "bullets": bullets,
+        "action_verbs": verbs_found,
+        "metrics": metrics,
+        "has_links": has_links,
+        "tips": tips,
+    }
 
 
 def build_suggestions(missing_skills, sections, word_count, email_found):
@@ -92,6 +159,7 @@ def analyze_resume(resume_text, jd_text):
     sections = check_sections(resume_text)
     word_count = len(resume_text.split())
     email_found = has_email(resume_text)
+    ats = ats_check(resume_text, sections, email_found)
 
     if final_score >= 75:
         verdict = "Strong match"
@@ -106,9 +174,11 @@ def analyze_resume(resume_text, jd_text):
         "skill_score": round(skill_score, 1),
         "similarity_score": round(similarity_score, 1),
         "resume_skills": resume_skills,
+        "categories": group_by_category(resume_skills),
         "matched": matched,
         "missing": missing,
         "sections": sections,
         "word_count": word_count,
+        "ats": ats,
         "suggestions": build_suggestions(missing, sections, word_count, email_found),
     }

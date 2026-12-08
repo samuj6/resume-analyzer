@@ -1,0 +1,137 @@
+skill,category
+python,Programming Languages
+java,Programming Languages
+javascript,Programming Languages
+typescript,Programming Languages
+c++,Programming Languages
+c#,Programming Languages
+golang,Programming Languages
+kotlin,Programming Languages
+swift,Programming Languages
+php,Programming Languages
+ruby,Programming Languages
+rust,Programming Languages
+scala,Programming Languages
+dart,Programming Languages
+perl,Programming Languages
+matlab,Programming Languages
+sql,Programming Languages
+bash,Programming Languages
+html,Web Development
+css,Web Development
+react,Web Development
+angular,Web Development
+vue,Web Development
+node.js,Web Development
+express.js,Web Development
+next.js,Web Development
+flask,Web Development
+django,Web Development
+fastapi,Web Development
+spring boot,Web Development
+bootstrap,Web Development
+tailwind,Web Development
+jquery,Web Development
+rest api,Web Development
+graphql,Web Development
+ajax,Web Development
+responsive design,Web Development
+web development,Web Development
+machine learning,Data and AI
+deep learning,Data and AI
+nlp,Data and AI
+computer vision,Data and AI
+data analysis,Data and AI
+data science,Data and AI
+data cleaning,Data and AI
+data visualization,Data and AI
+feature engineering,Data and AI
+pandas,Data and AI
+numpy,Data and AI
+scikit-learn,Data and AI
+tensorflow,Data and AI
+keras,Data and AI
+pytorch,Data and AI
+matplotlib,Data and AI
+seaborn,Data and AI
+plotly,Data and AI
+opencv,Data and AI
+nltk,Data and AI
+spacy,Data and AI
+hugging face,Data and AI
+transformers,Data and AI
+llm,Data and AI
+generative ai,Data and AI
+prompt engineering,Data and AI
+langchain,Data and AI
+power bi,Data and AI
+tableau,Data and AI
+microsoft excel,Data and AI
+ms excel,Data and AI
+statistics,Data and AI
+regression,Data and AI
+classification,Data and AI
+clustering,Data and AI
+neural networks,Data and AI
+xgboost,Data and AI
+big data,Data and AI
+apache spark,Data and AI
+pyspark,Data and AI
+hadoop,Data and AI
+etl,Data and AI
+mysql,Databases
+postgresql,Databases
+mongodb,Databases
+sqlite,Databases
+firebase,Databases
+redis,Databases
+oracle,Databases
+sql server,Databases
+nosql,Databases
+git,Cloud and DevOps
+github,Cloud and DevOps
+gitlab,Cloud and DevOps
+docker,Cloud and DevOps
+kubernetes,Cloud and DevOps
+aws,Cloud and DevOps
+azure,Cloud and DevOps
+gcp,Cloud and DevOps
+linux,Cloud and DevOps
+ci/cd,Cloud and DevOps
+jenkins,Cloud and DevOps
+heroku,Cloud and DevOps
+nginx,Cloud and DevOps
+terraform,Cloud and DevOps
+jupyter,Tools
+vs code,Tools
+postman,Tools
+jira,Tools
+figma,Tools
+google colab,Tools
+streamlit,Tools
+pycharm,Tools
+data structures,CS Fundamentals
+algorithms,CS Fundamentals
+oop,CS Fundamentals
+dbms,CS Fundamentals
+operating systems,CS Fundamentals
+computer networks,CS Fundamentals
+system design,CS Fundamentals
+software testing,CS Fundamentals
+unit testing,CS Fundamentals
+pytest,CS Fundamentals
+agile,CS Fundamentals
+scrum,CS Fundamentals
+api development,CS Fundamentals
+version control,CS Fundamentals
+debugging,CS Fundamentals
+communication,Soft Skills
+teamwork,Soft Skills
+leadership,Soft Skills
+problem solving,Soft Skills
+time management,Soft Skills
+critical thinking,Soft Skills
+adaptability,Soft Skills
+creativity,Soft Skills
+presentation,Soft Skills
+collaboration,Soft Skills

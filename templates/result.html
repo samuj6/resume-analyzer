@@ -33,6 +33,33 @@
             {% else %}<p class="muted">Nothing missing. Great!</p>{% endfor %}
         </div>
 
+        <h3>📈 Skills Chart</h3>
+        {% if r.categories %}
+            <canvas id="skillsChart" height="150"></canvas>
+        {% else %}
+            <p class="muted">No known skills detected, so there is no chart to show.</p>
+        {% endif %}
+
+        <h3>🧩 Your Skills by Category</h3>
+        {% for category, items in r.categories.items() %}
+            <p><b>{{ category }}:</b> {{ items|join(", ") }}</p>
+        {% else %}
+            <p class="muted">No known skills detected in your resume.</p>
+        {% endfor %}
+
+        <h3>🤖 ATS Readability Check</h3>
+        <div class="meta">
+            <span>ATS score: <b>{{ r.ats.score }}/100</b></span>
+            <span>Bullet points: <b>{{ r.ats.bullets }}</b></span>
+            <span>Action verbs: <b>{{ r.ats.action_verbs|length }}</b></span>
+            <span>Numbers/metrics: <b>{{ r.ats.metrics }}</b></span>
+            <span>LinkedIn/GitHub: <b>{{ 'Yes' if r.ats.has_links else 'No' }}</b></span>
+        </div>
+        <ul>
+            {% for tip in r.ats.tips %}<li>{{ tip }}</li>{% endfor %}
+        </ul>
+        <p class="muted">This is a simple automatic check. PDF extraction can miss bullet symbols.</p>
+
         <h3>📑 Resume Sections</h3>
         <ul class="sections">
             {% for name, present in r.sections.items() %}
@@ -45,7 +72,38 @@
             {% for tip in r.suggestions %}<li>{{ tip }}</li>{% endfor %}
         </ul>
 
-        <a class="btn" href="{{ url_for('home') }}">← Analyze Another</a>
+        <form action="{{ url_for('download_report') }}" method="POST">
+            <input type="hidden" name="data" value='{{ r|tojson }}'>
+            <button type="submit">⬇️ Download PDF Report</button>
+        </form>
+
+        <a class="btn btn-secondary" href="{{ url_for('home') }}">← Analyze Another</a>
     </div>
+
+    {% if r.categories %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script>
+        const categoryData = {{ r.categories|tojson }};
+        const labels = Object.keys(categoryData);
+        const values = labels.map(function (k) { return categoryData[k].length; });
+
+        new Chart(document.getElementById("skillsChart"), {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Skills found",
+                    data: values,
+                    backgroundColor: "#6366f1",
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    </script>
+    {% endif %}
 </body>
 </html>

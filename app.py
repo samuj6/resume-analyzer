@@ -1,9 +1,12 @@
+import json
 import os
 
-from flask import Flask, render_template, request
+from flask import Flask, abort, render_template, request, send_file
 
 import db
 from analyzer import analyze_resume
+from job_roles import JOB_ROLES
+from report import build_report
 from utils import allowed_file, extract_text
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -17,6 +20,12 @@ app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024  # 2 MB limit
 
 # Create the table when the app starts
 db.init_db()
+
+
+@app.context_processor
+def inject_job_roles():
+    """Make job roles available in every template."""
+    return {"job_roles": JOB_ROLES}
 
 
 @app.route("/", methods=["GET"])
@@ -53,6 +62,28 @@ def analyze():
     db.save_analysis(result)
 
     return render_template("result.html", r=result)
+
+
+@app.route("/download-report", methods=["POST"])
+def download_report():
+    raw = request.form.get("data", "")
+    if not raw or len(raw) > 100000:
+        abort(400)
+
+    try:
+        data = json.loads(raw)
+        if not isinstance(data, dict):
+            abort(400)
+        pdf = build_report(data)
+    except Exception:
+        abort(400)
+
+    return send_file(
+        pdf,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name="resume_analysis_report.pdf",
+    )
 
 
 @app.route("/history")

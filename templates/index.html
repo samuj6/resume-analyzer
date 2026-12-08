@@ -19,15 +19,33 @@
             <label>Upload Resume (PDF or TXT, max 2 MB)</label>
             <input type="file" name="resume" accept=".pdf,.txt" required>
 
+            <label>Choose a ready-made job role (optional)</label>
+            <select id="roleSelect">
+                <option value="">-- Select a role to fill the job description --</option>
+                {% for name in job_roles %}
+                    <option value="{{ name }}">{{ name }}</option>
+                {% endfor %}
+            </select>
+
             <label>Job Description</label>
-            <textarea name="job_description" rows="9" required
-                placeholder="Paste the full job description here..."></textarea>
+            <textarea id="jd" name="job_description" rows="9" required
+                placeholder="Paste the full job description here, or choose a role above..."></textarea>
 
             <button type="submit">Analyze Resume</button>
         </form>
 
-       <p class="note">🔒 Your resume is processed in memory and is not stored.</p>
-       <p class="note"><a href="{{ url_for('history') }}">View analysis history →</a></p>
+        <p class="note">🔒 Your resume is processed in memory and is not stored.</p>
+        <p class="note"><a href="{{ url_for('history') }}">View analysis history →</a></p>
     </div>
+
+    <script>
+        const ROLES = {{ job_roles|tojson }};
+        document.getElementById("roleSelect").addEventListener("change", function () {
+            const text = ROLES[this.value];
+            if (text) {
+                document.getElementById("jd").value = text;
+            }
+        });
+    </script>
 </body>
 </html>
